@@ -457,7 +457,14 @@ func (p *player) step(a []string) (string, error) {
 		y2 := min(max(at.Y+dxy[1], 0), d.prof.Screen.Height-1)
 		return fmt.Sprintf("from %d,%d to %d,%d", at.X, at.Y, x2, y2), d.holdAt(at.X, at.Y, x2, y2, time.Duration(rest)*time.Millisecond)
 	case "swipe":
-		return "", fmt.Errorf("swipe is not in this tool yet")
+		if err := need(4); err != nil {
+			return "", err
+		}
+		xy, err := ints(1, 4)
+		if err != nil {
+			return "", err
+		}
+		return "", d.swipeAt(xy[0], xy[1], xy[2], xy[3])
 	case "hold":
 		if err := need(2); err != nil {
 			return "", err

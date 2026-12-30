@@ -205,6 +205,10 @@ func (s *script) check(d *dev) error {
 			if !(n >= 2 && isInt(a[1]) && isInt(a[2]) && (n == 2 || n == 5 && a[3] == "to" && isInt(a[4]) && isInt(a[5]))) {
 				fail(l, "hold X Y [to X2 Y2] [rest MS]")
 			}
+		case "swipe":
+			if args != 4 || !isInt(a[1]) || !isInt(a[2]) || !isInt(a[3]) || !isInt(a[4]) {
+				fail(l, "swipe X Y X2 Y2")
+			}
 		case "drag-bracket":
 			if !(args == 4 || args == 6 && a[5] == "rest" && isInt(a[6])) || a[1] != "start" && a[1] != "end" || a[2] != "by" || !isInt(a[3]) || !isInt(a[4]) {
 				fail(l, "drag-bracket start|end by DX DY [rest MS]")

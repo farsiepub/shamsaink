@@ -351,7 +351,7 @@ func (s *session) input(e device.Event) {
 		s.inMenu(e.Gesture)
 	case !e.Swipe && s.tapped(e.Gesture): // a highlight tapped: selected
 	case !e.Swipe && s.spoken(e.Gesture): // a speaker tapped: its sound (booksay.go)
-	case !e.Swipe && s.noted(e.Gesture): // a note link tapped: its note in place (booknote.go)
+	case !e.Swipe && s.linked(e.Gesture): // a link tapped: followed, or its note in place (booknote.go)
 	default:
 		s.turn(e.Gesture)
 	}

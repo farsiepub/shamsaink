@@ -21,7 +21,8 @@ and Hebrew set right to left properly, and narrated books read along word by wor
 - Opens an EPUB as it is, with real CSS, right-to-left text and Farsi shaping, at the speed of KOReader's engine, as a
   single static binary (experiments 01–25, `experiments/README.md`).
 - A library of covers, catalogues over Wi-Fi (FarsiEPUB's built in), fixed-layout and colour pages, highlights, a
-  word's meaning, footnotes in place, the dock in the book's language, the light, dark mode, sleep screens.
+  word's meaning, footnotes in place, links in the text, the dock in the book's language, the light, dark mode, sleep
+  screens.
 - On the Kobo, read-along over Bluetooth headphones, each word marked as it is spoken, at a speed of your choice
   (experimental).
 

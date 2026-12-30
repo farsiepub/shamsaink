@@ -1,0 +1,8 @@
+/* As fa-basics, with a box of links set left to right inside the Farsi page. */
+html { direction: rtl; }
+body { margin: 0; }
+h1 { text-align: center; margin: 1em 0; }
+p { text-align: justify; margin: 0; text-indent: 1.5em; }
+h1 + p { text-indent: 0; }
+.box { border: 2px solid black; margin: 1em 0; padding: 0.5em; }
+.box p { text-align: left; text-indent: 0; margin: 0.3em 0; }

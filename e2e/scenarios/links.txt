@@ -1,0 +1,49 @@
+# Links in a book's text (reader/booknote.go) followed by a tap, on our own links book (e2e/books/links: a Farsi chapter,
+# right to left, with an English box of links set left to right): to a paragraph of the next chapter, one of the same
+# chapter and a whole chapter, each with the dock's "Back to page N" after it; a Farsi link back; a footnote's link not
+# marked noteref, its note in the card; a link to the web, which is text: the tap turns the page.
+on: sim kobo
+refs: images fa
+book links
+open books/test/links.epub
+snap links-page
+tap 265 746                        # Next question: a paragraph on the next chapter's second page
+expect went to document 1 page 1 \(from document 0 page 0\)
+snap link-target
+tap page-top
+expect menu drawn
+tap dock:jumped back               # Back to page 1
+expect went to document 0 page 0
+snap links-page-back
+
+swipe 265 746 900 746              # begun on Next question: a swipe turns the page (right to left: forward), link or not
+expect document 0 page 1: drawn
+turn back
+expect document 0 page 0: drawn
+
+tap 265 746
+expect went to document 1 page 1 \(from document 0 page 0\)
+tap 1060 104                       # a link in the page's top tenth: followed, the menu not opened...
+expect link: .p8$                  # (.: a # would start a comment)
+expect-none (went to|menu drawn) 2 # ...and to a paragraph of the page shown: nowhere to go, the way back kept
+tap page-top
+expect menu drawn
+tap dock:jumped back
+expect went to document 0 page 0 \(from document 1 page 1\)
+
+tap 380 848                        # The end of this chapter: its second page
+expect went to document 0 page 1 \(from document 0 page 0\)
+turn back
+expect document 0 page 0: drawn
+tap 295 951                        # The last chapter, from its start
+expect went to document 2 page 0
+tap 1130 567                       # its Farsi link, on the link's second line: back to the first chapter
+expect went to document 0 page 0
+
+tap 170 1053                       # A note: hidden in the text, shown by its link
+expect note: n1 shown at \d+,\d+
+snap link-note
+tap 600 200                        # off the card, on the heading: closed, the page not turned
+expect note: closed
+tap 320 1156                       # A page on the web: not followed, the page turned
+expect document 0 page 1: drawn

@@ -13,6 +13,8 @@ import (
 	"shamsainkreader/device"
 	"shamsainkreader/ui"
 
+	blitz "shamsainkengine"
+
 	xhtml "golang.org/x/net/html"
 )
 
@@ -21,38 +23,101 @@ import (
 // in the highlight menu's place (s.mn, no words chosen): a tap off it closes it, a hold does nothing, the page never
 // turns. The note is read from its document as the book has it, cleaned to its text and simple inline marks.
 
-// noted opens the note of the note link under a tap on the page shown, if there is one (true; a link whose note is not
-// found takes the tap too, so a tap meant for it never turns the page).
-func (s *session) noted(g device.Gesture) bool {
+// Links in the text (2026-12-29, the maintainer: a tap on one turned the page): any other link within the book goes to its
+// target as a contents entry does (jump), the way back the dock's "Back to page N"; one to a footnote the page does not
+// draw (an aside marked footnote) shows it in the card as a note link does, or it could not be read at all. A link out
+// of the book, or to a file that is not one of its pages, is text: a tap on it turns the page.
+
+// linked follows the link under a tap on the page shown, if there is one to follow (true). A note link whose note is not
+// found takes the tap too, so a tap meant for it never turns the page.
+func (s *session) linked(g device.Gesture) bool {
 	r := s.r
-	p := image.Pt(g.X, g.Y)
-	var link *image.Rectangle
-	target, dist := "", -1
+	h, ok := r.linkAt(image.Pt(g.X, g.Y))
+	if !ok {
+		return false
+	}
+	path, id := resolveRef(r.spine[r.doc], h.URL)
+	if slices.Contains(strings.Fields(h.Role), "noteref") {
+		note, ok := r.readNote(path, id)
+		if !ok {
+			fmt.Printf("note: %s not found\n", h.URL)
+			return true
+		}
+		s.showNote(note, id, h.Box)
+		return true
+	}
+	doc := r.document(path)
+	if doc < 0 {
+		return false
+	}
+	if r.hidden(doc, id) {
+		if note, ok := r.readNote(path, id); ok {
+			s.showNote(note, id, h.Box)
+			return true
+		}
+	}
+	at := r.entryAt(entry{doc: doc, id: id})
+	fmt.Printf("link: %s\n", h.URL)
+	if doc != r.doc || at != r.at { // on the page shown already: nowhere to go, the way back kept
+		s.jump(doc, at)
+	}
+	return true
+}
+
+// linkAt is the link under a tap at p on the page shown (its box grown to the reach; of two, the nearer).
+func (r *reading) linkAt(p image.Point) (link blitz.Hit, ok bool) {
+	dist := -1
 	for _, h := range r.book.Hits(r.page()) {
-		if h.Kind != "link" || !slices.Contains(strings.Fields(h.Role), "noteref") || !p.In(reach(h.Box)) {
+		if h.Kind != "link" || !p.In(reach(h.Box)) {
 			continue
 		}
 		if d := away(p, h.Box); dist < 0 || d < dist {
-			b := h.Box
-			link, target, dist = &b, h.URL, d
+			link, ok, dist = h, true, d
 		}
 	}
-	if link == nil {
+	return link, ok
+}
+
+// document is the spine document at path (as resolve gives it), however either is escaped; -1 for none.
+func (r *reading) document(path string) int {
+	plain := func(s string) string {
+		if u, err := url.PathUnescape(s); err == nil {
+			return u
+		}
+		return s
+	}
+	if path == "" {
+		return -1
+	}
+	return slices.IndexFunc(r.spine, func(s string) bool { return plain(s) == plain(path) })
+}
+
+// hidden says whether the element id of document doc is in a footnote the engine does not draw (lib.rs's style: an
+// aside marked footnote). The document is read for it only when the engine has no box for the element.
+func (r *reading) hidden(doc int, id string) bool {
+	if id == "" {
 		return false
 	}
-	path, id := resolveRef(r.spine[r.doc], target)
-	note, ok := s.readNote(path, id)
-	if !ok {
-		fmt.Printf("note: %s not found\n", target)
-		return true
+	r.book.Layout(doc)
+	if page, boxes := r.book.Find(doc, id); page < 0 || len(boxes) > 0 {
+		return false
 	}
+	for n := r.element(r.spine[doc], id); n != nil; n = n.Parent {
+		if n.Data == "aside" && slices.Contains(strings.Fields(strings.ToLower(attr(n, "epub:type"))), "footnote") {
+			return true
+		}
+	}
+	return false
+}
+
+// showNote shows a note in its card, hung by its link's box.
+func (s *session) showNote(note ui.Note, id string, link image.Rectangle) {
 	s.mn, s.sel = ui.DrawNote(note, s.rd.fonts, s.scr.W, s.scr.H/2), nil
-	s.mn.Hang(*link, 0, s.scr.H)
-	s.mn.Centre(*link, s.scr.W)
+	s.mn.Hang(link, 0, s.scr.H)
+	s.mn.Centre(link, s.scr.W)
 	s.refresh(s.mn.Rect(), device.WfREAGL)
 	at := s.mn.Rect()
 	fmt.Printf("note: %s shown at %d,%d\n", id, at.Min.X, at.Min.Y)
-	return true
 }
 
 // resolveRef is a link's target, as a page's document has it, as a path in the book and a fragment: against the
@@ -68,21 +133,26 @@ func resolveRef(doc, ref string) (path, id string) {
 	return path, u.Fragment
 }
 
-// readNote reads the element id of the document at path (a path in the book) as a note: its content cleaned, its
-// language and direction its own or its ancestors' (the document's).
-func (s *session) readNote(path, id string) (ui.Note, bool) {
+// element is the element id of the document at path (a path in the book); nil for none.
+func (r *reading) element(path, id string) *xhtml.Node {
 	if path == "" || id == "" {
-		return ui.Note{}, false
+		return nil
 	}
-	data, err := s.r.read(path)
+	data, err := r.read(path)
 	if err != nil {
-		return ui.Note{}, false
+		return nil
 	}
 	doc, err := xhtml.Parse(bytes.NewReader(data))
 	if err != nil {
-		return ui.Note{}, false
+		return nil
 	}
-	n := byID(doc, id)
+	return byID(doc, id)
+}
+
+// readNote reads the element id of the document at path (a path in the book) as a note: its content cleaned, its
+// language and direction its own or its ancestors' (the document's).
+func (r *reading) readNote(path, id string) (ui.Note, bool) {
+	n := r.element(path, id)
 	if n == nil {
 		return ui.Note{}, false
 	}

@@ -77,6 +77,9 @@ rules:
   - name: Listening without the page
     text: "While a book is read aloud, the power button puts the page away for the Listening screen and the voice goes on (2026-12-12; as phones keep playing when the screen locks, Apple Books and Audible): no switch for an audiobook mode (NN/g: modes to remember are errors waiting). It keeps to what a glance needs, the rest a step away in the Listen tab (Apple's and Material's players: three controls in view): a small cover, the title and chapter, the chapter's progress and minutes left, 15 s back, Play or Pause, 15 s on (held: a chapter, as a held page button on a page), and Back to book centred under them. In English, as the bar: the book's own words in their own direction. Drawn once and then only where it changes (e-ink: nothing moves while the voice goes on). Sleep after does not count while the voice plays; Stop after, one time, is the way to stop it at a time."
     check: "by eye; the journey in e2e/scenarios/listening.txt and sleep-narration.txt"
+  - name: A link in the text is followed
+    text: "A tap on a link in a book's text goes where it points (2026-12-29, as EPUB 3 and every reader have it): to the page of its paragraph, or its chapter's start, with the same way back as any jump; a footnote opens in place (note). The tap is taken on the link's box and to at least 45 px from its middle (WCAG 2.2's target size, 2.5.8, and more: a finger on e-ink); the rest of the page turns it. A link to the web is text: the reader has no browser, and a tap on it turns the page."
+    check: "TestLinks; scenarios links and notes"
   - name: A way back after a jump
-    text: "Chapter arrows, a tap on the bar or Contents leave \"Back to page N\" in the place line until two pages are read."
+    text: "Chapter arrows, a tap on the bar, Contents or a link in the text leave \"Back to page N\" in the place line until two pages are read."
     check: "by eye (dock's back control exists)"

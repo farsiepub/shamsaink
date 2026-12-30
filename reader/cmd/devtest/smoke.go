@@ -420,6 +420,22 @@ func (d *dev) tapAt(x, y int) error {
 	return err
 }
 
+// swipeAt writes a finger down at the screen's (x, y), moved to (x2, y2) and lifted at once, in one write as tapAt's.
+func (d *dev) swipeAt(x, y, x2, y2 int) error {
+	d.record(fmt.Sprintf("touch swipe %d %d %d %d", x, y, x2, y2))
+	b := append(event(evAbs, slot, 0), event(evAbs, trackingID, 7)...)
+	for i := 0; i <= 3; i++ {
+		px, py := x+(x2-x)*i/3, y+(y2-y)*i/3
+		b = append(b, event(evAbs, posX, int32(d.turn(d.a.Touch.Turn.X, px, py)))...)
+		b = append(b, event(evAbs, posY, int32(d.turn(d.a.Touch.Turn.Y, px, py)))...)
+		b = append(b, event(evSyn, 0, 0)...)
+	}
+	b = append(b, event(evAbs, trackingID, -1)...)
+	b = append(b, event(evSyn, 0, 0)...)
+	_, err := d.sh("cat > "+d.a.Touch.Node, b)
+	return err
+}
+
 // longTapAt writes a finger down at the screen's (x, y), kept still for d, and lifted. Over SSH the lift is timed on the
 // device (both written from its RAM in one command): sent as two commands, the second came 200-400 ms late, so an
 // 800 ms tap was a 1.0-1.2 s hold on the Kobo and the Kindle.
