@@ -4,6 +4,15 @@ ShamsaInk's versions, newest first. A version is a git tag `vX.Y.Z`; pushing one
 packages and puts them on GitHub's Releases page. A version's section here is its release's notes. How versions are numbered and released
 is at the end, under "Versions and releases".
 
+## 0.26.0 (2026-12-29)
+Links in a book's text work: a tap on one goes where it points.
+- **Links followed:** a tap on a link opens the page of the paragraph it points to, or the start of the chapter. To
+  come back, tap the top of the page, then "Back to page N". A swipe or a page button still turns the page, and so
+  does a tap anywhere else.
+- **More footnotes in place:** a footnote opens in its card also when the book does not mark its link as a note's;
+  before, such a note could not be read.
+- **Links to the web are not opened:** a tap on one turns the page.
+
 ## 0.25.0 (2026-12-24)
 Narrated books marked on their covers, and a book that opens clean, with nothing of the library left behind its text.
 - **Headphones on narrated books:** in the library, a small headphones badge over the corner of a cover says the book
