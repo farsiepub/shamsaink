@@ -63,6 +63,8 @@ Developer panel, never in a release. Details and history: `docs/devices/`.
   is read, never copied.
 - **Structural improvements welcome:** point them out when they'd pay off for the next work, with gain and risk;
   build on a yes, behaviour and pages checked unchanged on a device.
+- **Docs stay compact:** say each thing once, in the file it belongs to, and link to it from elsewhere. Short sentences,
+  no history or figures that decided nothing; when adding, cut what it replaces.
 - **Everything runs in Docker,** Go included (`experiments/01-renderers/go.sh`, image `eink-go`).
 
 ## What never goes in the repo
