@@ -87,6 +87,12 @@ does), which restarts `powerd`'s count.
 - What we do: the white flash at once, the page held so its refresh ends as touch comes back (`kindleDoze`, a fixed
   1.45 s); before, the page was back 0.6 s before it answered a tap.
 
+**Amazon's `cmd` answers nothing for up to 10 s after a long sleep** (2026-12-30).
+- What: Wi-Fi back after a suspend, `cmd` asks `volumd` for the drive's state, and `volumd`, paused by the launcher,
+  leaves it to time out (10 s). Our `wirelessEnable`, asked on waking for the usage line, took 8.5 s: the page back,
+  taps ignored. The five long sleeps in the logs (20 min and more) had it, the two short ones (3 and 21 s) not.
+- What we do: Wi-Fi is not asked on waking; the wake's usage line has its state from before the sleep (`kindleDoze`).
+
 **Plugged into a computer, the power button goes dead** (2026-12-07).
 - What: the computer takes the drive (`hal`'s `usbConfigured`: a computer only, not a charger) and powerd goes into
   drive mode (`USBMounted`), ignoring every press ("Drive mode on. Ignoring power button") until the drive is ejected,

@@ -256,13 +256,16 @@ func (d *Device) LeaveWiFi() {
 }
 
 // sleepWiFi turns off Wi-Fi kept on (KeepWiFi) as the Kindle goes to sleep, as the Kobo's doze does: kept until a
-// sleep; still kept, so the next action turns it on again with no question. Not while a connection is under way.
-func (d *Device) sleepWiFi() {
+// sleep; still kept, so the next action turns it on again with no question. Not while a connection is under way. It says
+// whether it turned it off.
+func (d *Device) sleepWiFi() bool {
 	d.wifi.Lock()
 	defer d.wifi.Unlock()
 	if d.wifi.kept && !d.wifi.busy && d.releaseWiFi(true) {
 		fmt.Println("  Wi-Fi kept on: off for the sleep")
+		return true
 	}
+	return false
 }
 
 // releaseWiFi is ReleaseWiFi's work, d.wifi locked; kept Wi-Fi only when anyway.

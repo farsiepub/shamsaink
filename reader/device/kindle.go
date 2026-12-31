@@ -101,8 +101,14 @@ func (d *Device) kindleDoze(pic image.Image) {
 	defer d.dozing.Store(false)
 	t := time.Now()
 	slept := t.Round(0) // the wall clock: Go's own stops while the Kindle is suspended
-	d.Usage("sleep", "")
-	d.sleepWiFi()
+	// Wi-Fi as it is through the sleep, for the wake's line too: not asked again on waking. Amazon's cmd, which knows,
+	// then waits 10 s for volumd (paused by our launcher) when Wi-Fi comes back from a suspend, and an answer took
+	// 8.5 s, the page back and taps ignored (2026-12-30).
+	wifi := d.WiFiState() == WiFiOn
+	d.Usage("sleep", wifiSaid(wifi))
+	if d.sleepWiFi() {
+		wifi = false
+	}
 	back := d.Screen.Save()
 	for len(d.wake) > 0 {
 		<-d.wake
@@ -122,7 +128,15 @@ func (d *Device) kindleDoze(pic image.Image) {
 	time.Sleep(time.Until(t.Add(kindleTouchBack - kindlePageRefresh)))
 	d.Screen.Restore(back)
 	fmt.Printf("awake: page back in %.0f ms\n", ms(t))
-	d.Usage("wake", fmt.Sprintf(" asleep=%d", int(time.Now().Round(0).Sub(slept).Seconds())))
+	d.Usage("wake", fmt.Sprintf(" asleep=%d", int(time.Now().Round(0).Sub(slept).Seconds()))+wifiSaid(wifi))
+}
+
+// wifiSaid is Wi-Fi's part of a usage line (Usage), for a state already known.
+func wifiSaid(on bool) string {
+	if on {
+		return " wifi=on"
+	}
+	return " wifi=off"
 }
 
 // kindleTouched tells powerd a touch came, at most every 30 s: the touch screen is grabbed, so powerd, which counts
