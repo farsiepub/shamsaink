@@ -4,6 +4,12 @@ ShamsaInk's versions, newest first. A version is a git tag `vX.Y.Z`; pushing one
 packages and puts them on GitHub's Releases page. A version's section here is its release's notes. How versions are numbered and released
 is at the end, under "Versions and releases".
 
+## 0.26.1 (2026-12-30)
+The Kindle answers taps as soon as it is back from a long sleep.
+- **No more dead seconds after a long sleep on the Kindle:** the page came back, but taps did nothing for 8 seconds
+  or more. Now the reader is ready about a second and a half after the Kindle wakes, as the page appears. The Kobo
+  did not have this.
+
 ## 0.26.0 (2026-12-29)
 Links in a book's text work: a tap on one goes where it points.
 - **Links followed:** a tap on a link opens the page of the paragraph it points to, or the start of the chapter. To
